@@ -1,0 +1,560 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>מעבדת המדענים</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="משחק חזרה בעברית לבוחן במדעים לכיתה ג: חומרים ותערובות, הפרדת תערובות, מסיסות, מגנטיות והולכת חום. יש מעבדות אינטראקטיביות (מגנט, המסה, חימום מוטות, מכונת הפרדה), תרגול לפי נושא ומבחן מעורב עם ציון. צבעוני, מתאים לנייד וטאבלט.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+/* Layout concept: one friendly lab-bench column; big colour-coded topic cards, chunky tap targets, cream-free sky ground. */
+:root{
+  --ink:#1d2742; --ink2:#51608a; --ground:#e9f5ff; --card:#ffffff; --line:#cfe0f3;
+  --mat:#7a4df0; --sep:#0fb5a6; --sol:#2f7fe8; --mag:#e5484d; --heat:#f5821f;
+  --good:#1f9d62; --goodbg:#dcf7e8; --bad:#d6343a; --badbg:#ffe5e6; --gold:#ffbf2e;
+  --font:'Rubik',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:auto}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--font);font-size:18px;line-height:1.45;direction:rtl;
+  padding-block:12px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  background-image:radial-gradient(circle at 12% 8%,#fff 0,transparent 38%),radial-gradient(circle at 92% 20%,#d7ecff 0,transparent 40%)}
+#app{max-width:880px;margin:0 auto}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
+p{margin:.3em 0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.who{display:flex;align-items:center;gap:8px;font-weight:700}
+.who .av{font-size:30px}
+.link{background:none;border:0;color:var(--ink2);text-decoration:underline;min-height:44px;padding:0 6px}
+.btn{min-height:52px;border:0;border-radius:16px;padding:10px 22px;font-weight:700;background:var(--ink);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn.go{background:var(--good)} .btn.alt{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.btn.big{min-height:64px;font-size:21px;width:100%}
+.hero{background:linear-gradient(135deg,#7a4df0,#2f7fe8);color:#fff;border-radius:26px;padding:20px 22px;display:flex;gap:14px;align-items:center;margin-bottom:18px;box-shadow:0 8px 0 rgba(47,127,232,.25)}
+.hero .mascot{font-size:64px;line-height:1}
+.hero h1{font-size:28px;font-weight:800}
+.hero p{opacity:.95}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.tcard{border:0;text-align:right;background:var(--card);border-radius:22px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 0 var(--c),0 10px 24px rgba(30,60,120,.08);border-top:10px solid var(--c);min-height:132px}
+.tcard:active{transform:translateY(3px)}
+.tcard .ic{font-size:40px;line-height:1}
+.tcard h3{font-size:22px}
+.stars{letter-spacing:2px;font-size:22px;color:#d3dbe8}
+.stars .on{color:var(--gold)}
+.testcard{margin-top:18px;background:#fff;border-radius:24px;padding:18px;border:3px dashed var(--mag);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.testcard h2{font-size:24px}
+.pill{display:inline-block;background:#fff3d1;color:#7a5200;border-radius:999px;padding:2px 12px;font-weight:700;font-size:15px}
+.panel{background:var(--card);border-radius:22px;padding:18px;box-shadow:0 6px 18px rgba(30,60,120,.08);margin-bottom:14px}
+.thead{border-radius:24px;padding:16px 20px;color:#fff;background:var(--c);display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.thead .ic{font-size:46px}
+.thead h1{font-size:28px}
+.notes{margin:8px 0 0;padding:0 22px 0 0}
+.notes li{margin:7px 0}
+.notes b{color:var(--c)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:6px}
+/* quiz */
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.bar{flex:1;height:14px;background:#fff;border-radius:99px;overflow:hidden;border:2px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--c);width:0;transition:width .3s;border-radius:99px}
+.cnt{font-weight:700;color:var(--ink2);white-space:nowrap}
+.qcard{background:var(--card);border-radius:24px;padding:20px;box-shadow:0 8px 24px rgba(30,60,120,.1);border-top:10px solid var(--c)}
+.qtext{font-size:24px;font-weight:700;margin-bottom:14px;text-wrap:balance}
+.svgbox{background:#f3f8ff;border-radius:16px;padding:8px;margin:0 auto 14px;max-width:420px}
+.svgbox svg{width:100%;height:auto;display:block}
+.opts{display:grid;gap:10px}
+.opt{min-height:56px;text-align:right;background:#fff;border:3px solid var(--line);border-radius:16px;padding:10px 16px;font-weight:500;font-size:19px;transition:transform .08s,background .15s}
+.opt:active{transform:scale(.985)}
+.opt.sel{border-color:var(--sol);background:#e6f0ff}
+.opt.right{border-color:var(--good);background:var(--goodbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg);animation:shake .35s}
+.hintbtn{margin-top:12px;background:#fff3d1;border:0;border-radius:12px;min-height:44px;padding:6px 14px;font-weight:500}
+.hint{margin-top:8px;background:#fff3d1;border-radius:12px;padding:10px 14px}
+.fb{margin-top:14px;border-radius:18px;padding:14px 16px;animation:pop .25s}
+.fb.ok{background:var(--goodbg);color:#0b5c37}
+.fb.bad{background:var(--badbg);color:#8d1f24}
+.fb b{font-size:21px}
+.fb .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.foot{display:flex;gap:10px;justify-content:flex-start;margin-top:16px}
+/* sort */
+.item{margin:0 auto 14px;background:#f3f8ff;border:3px solid var(--line);border-radius:20px;min-height:96px;padding:12px 18px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:24px;font-weight:700;text-align:center;max-width:460px}
+.item .em{font-size:44px}
+.item.shake{animation:shake .35s;border-color:var(--bad)}
+.item.yes{border-color:var(--good);background:var(--goodbg)}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cat{min-height:60px;border:0;border-radius:16px;padding:10px 12px;background:var(--c2,var(--sol));color:#fff;font-weight:700;font-size:19px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.cat:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.dots{display:flex;gap:6px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dots i.d{background:var(--good)} .dots i.n{background:var(--sol)}
+.tip{min-height:28px;text-align:center;color:var(--ink2);margin:0 0 10px}
+/* order */
+.ans{list-style:decimal;margin:0 0 12px;padding:0 30px 0 0;min-height:56px;display:grid;gap:8px}
+.ans li{background:#e6f0ff;border-radius:14px;padding:10px 14px;font-weight:500;cursor:pointer;min-height:44px}
+.ans li.g{background:var(--goodbg)} .ans li.b{background:var(--badbg)}
+.pool{display:grid;gap:8px}
+.chip{min-height:52px;text-align:right;border:3px dashed var(--line);background:#fff;border-radius:14px;padding:8px 14px;font-weight:500}
+/* machine */
+.machine .mixrow{display:flex;flex-wrap:wrap;gap:8px;background:#f3f8ff;border-radius:16px;padding:12px;min-height:64px;margin-bottom:10px}
+.tok{background:#fff;border:2px solid var(--line);border-radius:12px;padding:4px 10px;font-weight:500}
+.shelf{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;min-height:44px;padding:10px;border-radius:14px;background:var(--goodbg)}
+.shelf .tok{border-color:var(--good);animation:pop .3s}
+.shelf small{width:100%;color:#0b5c37;font-weight:700}
+.mq{font-size:21px;font-weight:700;margin:6px 0 10px}
+.note{min-height:26px;color:var(--bad);font-weight:500;margin:8px 0 0}
+/* labs */
+.lab{background:#fff;border-radius:24px;padding:16px;box-shadow:0 8px 24px rgba(30,60,120,.1);border-top:10px solid var(--c)}
+.lab h2{font-size:24px;margin-bottom:4px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.mi{position:relative;min-height:112px;border:3px solid var(--line);border-radius:18px;background:#f8fbff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px;font-weight:500;transition:transform .35s,background .25s}
+.mi .e{font-size:40px}
+.mi .r{font-size:15px;font-weight:700;min-height:20px}
+.mi.stuck{background:var(--goodbg);border-color:var(--good);transform:translateY(-10px) rotate(-4deg)}
+.mi.nope{background:var(--badbg);border-color:var(--bad);animation:shake .4s}
+.magnet{font-size:64px;text-align:center;line-height:1;transition:transform .2s}
+.magnet.zap{animation:wig .5s}
+.conc{margin-top:14px;background:#fff3d1;border-radius:16px;padding:12px 14px}
+.glassbox{display:flex;justify-content:center;margin:10px 0}
+.glass{position:relative;width:200px;height:250px;border:5px solid #7fb4e8;border-top:0;border-radius:0 0 40px 40px;overflow:hidden;background:#f4faff}
+.water{position:absolute;left:0;right:0;bottom:0;top:26%;background:rgba(120,190,255,.45);transition:background 1.5s}
+.pt{position:absolute;width:10px;height:10px;border-radius:50%;top:22%;opacity:0}
+.pt.sink{animation:fall 1.8s ease-in forwards}
+.pt.float{top:24%;animation:bob 2s ease-in-out infinite;opacity:1}
+.pt.dis{animation:melt 2.6s ease-in forwards}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips .btn{min-height:48px;padding:6px 14px;font-size:17px}
+.rods{display:flex;gap:8px;justify-content:center;align-items:flex-end;margin:12px 0}
+.rodw{display:flex;flex-direction:column;align-items:center;gap:6px;width:64px;font-weight:700;font-size:14px;text-align:center;overflow-wrap:anywhere}
+.rod{position:relative;width:26px;height:180px;border-radius:13px;background:var(--rc);overflow:hidden;border:2px solid rgba(0,0,0,.2)}
+.rod i{position:absolute;bottom:0;left:0;right:0;height:0;background:linear-gradient(to top,#ff2a1f,#ff9f2e 70%,#ffd36a);transition:height var(--d) linear}
+.hotcup{height:46px;width:min(420px,100%);margin:0 auto;border-radius:0 0 26px 26px;background:linear-gradient(#ffb199,#ff6a4d);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+.clock{text-align:center;font-size:26px;font-weight:800}
+/* results */
+.big-score{font-size:64px;font-weight:800;text-align:center;line-height:1}
+.rev{border-right:6px solid var(--bad);background:#fff;border-radius:14px;padding:10px 14px;margin:10px 0}
+.rev small{color:var(--ink2)}
+.confetti{position:fixed;top:-30px;font-size:28px;z-index:50;pointer-events:none;animation:cf 1.9s ease-in forwards}
+.who-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:16px}
+.who-btns .btn{min-height:110px;font-size:28px;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center}
+.who-btns .btn span{font-size:46px}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes pop{from{transform:scale(.94);opacity:.4}to{transform:scale(1);opacity:1}}
+@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg) scale(1.1)}75%{transform:rotate(14deg) scale(1.1)}}
+@keyframes fall{0%{opacity:1;top:20%}100%{opacity:1;top:calc(100% - 18px)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes melt{0%{opacity:1;top:20%;transform:scale(1)}55%{opacity:.9;top:52%}100%{opacity:0;top:68%;transform:scale(.2)}}
+@keyframes cf{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(105vh) rotate(540deg);opacity:.9}}
+@media (max-width:520px){body{font-size:17px}.qtext{font-size:21px}.hero h1{font-size:23px}.hero .mascot{font-size:48px}.big-score{font-size:52px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+:focus-visible{outline:4px solid #ffbf2e;outline-offset:2px}
+</style>
+
+<div id="app"></div>
+
+<script>
+document.documentElement.dir='rtl';document.documentElement.lang='he';
+const $=(s,r=document)=>r.querySelector(s);
+function h(tag,attrs,...kids){
+  const e=document.createElement(tag);
+  for(const k in (attrs||{})){const v=attrs[k];
+    if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;
+    else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);
+    else if(k==='style'&&typeof v==='object'){for(const s in v){if(s.slice(0,2)==='--')e.style.setProperty(s,v[s]);else e.style[s]=v[s];}}
+    else if(v===true)e.setAttribute(k,'');else if(v!==false&&v!=null)e.setAttribute(k,v);}
+  kids.flat(9).forEach(c=>{if(c==null||c===false)return;e.append(c.nodeType?c:document.createTextNode(c));});
+  return e;}
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const store={get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const app=$('#app');
+function show(n){app.innerHTML='';app.append(n);window.scrollTo(0,0);}
+
+/* ---------- topics ---------- */
+const TOPICS=[
+ {id:'mat',name:'חומרים ותערובות',ic:'🧪',c:'var(--mat)',notes:[
+  '<b>חומר</b> הוא מה שממנו עשויים חפצים: פלסטיק, ברזל, זכוכית, נייר, חול. <b>מוצר</b> הוא חפץ שעשוי מחומר: בקבוק פלסטיק, סרגל, קלמר, מחברת, כוס זכוכית.','לחומרים שונים יש <b>תכונות שונות</b>, ובוחרים חומר למוצר לפי התכונה המתאימה לשימוש.',
+  '<b>תערובת</b> היא ערבוב של שני חומרים או יותר. בתערובת כל חומר <b>שומר על התכונות שלו</b>.',
+  '<b>תערובת אחידה</b>: לא רואים את החומרים (חלב, מיץ, סבון). <b>תערובת לא אחידה</b>: רואים אותם (סלט, מרק ירקות, אדמה ואבנים).',
+  '<b>תכונה מבדילה</b> היא תכונה שיש לחומר אחד ואין לאחרים. היא עוזרת להפריד.']},
+ {id:'sep',name:'הפרדת תערובות',ic:'⚗️',c:'var(--sep)',lab:'machine',notes:[
+  'שלבי ההפרדה: <b>א</b> נשער אילו חומרים בתערובת ומהן התכונות שלהם. <b>ב</b> נחפש תכונה מבדילה. <b>ג</b> נבחר פעולה מתאימה. <b>ד</b> נפריד.',
+  'גודל (אורז, אפונה, עדשים) ← <b>סינון</b>. מגנטיות (חול ואבקת ברזל) ← <b>קירוב מגנט</b>. מסיסות (מים ומלח) ← <b>אידוי</b>.',
+  'כדי לקבל את המלח ממים מלוחים מחממים: המים מתאדים והמלח נשאר.',
+  'את הדם מפרידים לחלקיו בעזרת <b>סרכזת</b>.']},
+ {id:'sol',name:'מסיסות',ic:'🧂',c:'var(--sol)',lab:'dissolve',notes:[
+  'חומר <b>מסיס</b> מתמוסס במים. מסיסות במים היא תכונה של החומר.',
+  'במי סוכר: המים הם ה<b>ממס</b>, הסוכר הוא ה<b>מומס</b> והתערובת היא <b>תמיסה</b> (תמיסת מי סוכר).',
+  'כשהסוכר מתמוסס, חלקיקי הסוכר <b>מתפזרים בין חלקיקי המים</b>. לכן לא רואים אותו, אבל מרגישים טעם מתוק.',
+  'חול לא מתמוסס: הוא שוקע. גם סינון לא מפריד סוכר מומס, כי החלקיקים קטנים מדי.']},
+ {id:'mag',name:'מגנטיות',ic:'🧲',c:'var(--mag)',lab:'magnet',notes:[
+  'מגנט מושך חפצים מ<b>ברזל</b>. עוד מתכות שנמשכות: <b>ניקל וקובלט</b> (ב.נ.ק). לא כל החומרים וגם לא כל המתכות נמשכים.',
+  'לכל מגנט שני קטבים: <b>צפוני ודרומי</b> (צ ו־ד). קטבים שונים <b>נמשכים</b>, קטבים זהים <b>דוחים</b>.',
+  'כדי להפוך שני מגנטים נמשכים לדוחים, <b>הופכים מגנט אחד</b>.',
+  'רכבת מגלב מרחפת כי מגנטים דוחים זה את זה. כדור הארץ הוא מגנט ענק, ובעלי חיים משתמשים בו כדי למצוא את הדרך.']},
+ {id:'heat',name:'הולכת חום',ic:'🔥',c:'var(--heat)',lab:'heat',notes:[
+  '<b>הולכת חום</b>: החום מתפשט מהחלק החם אל החלק הקר.',
+  '<b>מוליך חום טוב</b> מתחמם מהר (נחושת, אלומיניום, ברזל). <b>מוליך חום גרוע</b>, שנקרא גם <b>מבודד חום</b>, מתחמם לאט (פלסטיק, עץ, זכוכית).',
+  'האוויר הוא מוליך חום גרוע מאוד. לכן קלקר, ספוג ובלוקים עם חללי אוויר מבודדים.',
+  'סיר: תחתית ממתכת (מוליכה טוב) וידית מפלסטיק או עץ (מוליכים גרוע). שומר ונוצות שומרים על חום הגוף.']}
+];
+const TMAP=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
+TMAP.teacher={id:'teacher',name:'דף החזרה של המורה',ic:'📝',c:'var(--heat)',notes:[
+ '<b>חומר</b> הוא מה שממנו עשויים חפצים: פלסטיק, ברזל, זכוכית, נייר, חול. <b>מוצר</b> הוא חפץ שעשוי מחומר: בקבוק פלסטיק, סרגל, קלמר, מחברת, כוס זכוכית.',
+ 'לחומרים שונים יש תכונות שונות, ובוחרים חומר למוצר לפי התכונה המתאימה לשימוש.',
+ '<b>מגנטיות</b>: ברזל נמשך למגנט. פלסטיק, עץ וזכוכית לא נמשכים. גם לא כל מתכת נמשכת למגנט, למשל אלומיניום.',
+ '<b>מסיסות</b>: סוכר ומלח נמסים במים ומתפזרים בהם. לא כל חומר נמס במים, למשל חול.',
+ '<b>הולכת חום ובידוד חום</b>: מתכות כמו ברזל ואלומיניום מוליכות חום היטב. פלסטיק ועץ מבודדים חום, ולכן עושים מהם ידיות לסירים וכפות לערבוב תבשיל חם.']};
+
+/* ---------- question bank ---------- */
+const Q=[];
+const mc=(tp,q,o,a,e,hint)=>Q.push({t:'mc',tp,q,o,a,e,h:hint});
+const tf=(tp,q,ans,e,hint)=>Q.push({t:'mc',tp,q,o:['נכון','לא נכון'],a:ans?0:1,e,h:hint,fixed:true});
+const sort=(tp,q,cats,items,e)=>Q.push({t:'sort',tp,q,cats,items:items.map(([l,em,c,x])=>({l,em,c,x})),e});
+const order=(tp,q,steps,e)=>Q.push({t:'order',tp,q,steps,e});
+function polesSvg(a,b){
+  const col=p=>p==='צ'?'#e5484d':'#1e78e0',opp=p=>p==='צ'?'ד':'צ';
+  const box=(x,p)=>`<rect x="${x}" y="22" width="62" height="40" fill="${col(p)}"/><text x="${x+31}" y="51" font-size="26" font-weight="800" fill="#fff" text-anchor="middle" font-family="Rubik,Arial,sans-serif">${p}</text>`;
+  return `<svg viewBox="0 0 300 84" role="img" aria-label="שני מגנטים">${box(12,opp(a))}${box(74,a)}${box(164,b)}${box(226,opp(b))}<rect x="12" y="22" width="124" height="40" fill="none" stroke="#1d2742" stroke-width="3" rx="4"/><rect x="164" y="22" width="124" height="40" fill="none" stroke="#1d2742" stroke-width="3" rx="4"/></svg>`;
+}
+const poles=(a,b)=>Q.push({t:'mc',tp:'mag',q:'שני מגנטים קרובים זה לזה, כמו בציור (צ = צפוני, ד = דרומי). מה יקרה ביניהם?',svg:polesSvg(a,b),o:['הם יימשכו זה לזה','הם ידחו זה את זה'],a:a===b?1:0,fixed:true,
+  e:a===b?'קרובים זה לזה קטבים זהים, והקטבים הזהים דוחים זה את זה.':'קרובים זה לזה קטבים שונים (צפוני ודרומי), וקטבים שונים נמשכים.',h:'קטבים זהים דוחים, קטבים שונים נמשכים.'});
+
+/* mat */
+mc('mat','מהי תערובת?',['ערבוב של שני חומרים או יותר','חומר אחד בלבד','חומר שנמס במים','חומר שנמשך למגנט'],0,'תערובת היא ערבוב של שני חומרים או יותר, למשל סלט.');
+mc('mat','מה קורה לתכונות של כל חומר כשמערבבים אותו בתערובת?',['הן נשמרות','הן נעלמות','הן הופכות לתכונות חדשות','הן משתנות לצבע אחד'],0,'בתערובת כל חומר שומר על התכונות שלו. בגלל זה אפשר להפריד אותם.','רמז: למה אפשר להפריד בין חומרי התערובת?');
+sort('mat','תערובת אחידה או לא אחידה?',['אחידה (לא רואים את החומרים)','לא אחידה (רואים את החומרים)'],[
+ ['חלב','🥛',0,'לא רואים בחלב את החומרים שמרכיבים אותו.'],['מיץ פטל','🧃',0,'המיץ נראה כמו חומר אחד.'],['סבון כלים','🧴',0,'נראה כמו חומר אחד.'],['מים מינרליים','💧',0,'המינרלים מעורבים במים ולא רואים אותם.'],
+ ['סלט ירקות','🥗',1,'רואים כל ירק בנפרד.'],['מרק ירקות','🍲',1,'רואים את חתיכות הירקות.'],['אדמה ואבנים','🪨',1,'רואים את האבנים בתוך האדמה.'],['שמן ומים','🫗',1,'השמן והמים נשארים נפרדים וצריך לראות את שניהם.']]);
+tf('mat','סלט ירקות הוא תערובת אחידה.',false,'סלט הוא תערובת לא אחידה, כי רואים את הירקות השונים.','רמז: האם רואים את החומרים?');
+sort('mat','מאיזה חומר עשוי החפץ?',['פלסטיק','עץ','זכוכית','ברזל'],[
+ ['בקבוק שתייה','🥤',0,'בקבוק שתייה רגיל עשוי מפלסטיק.'],['כיסא','🪑',1,'הכיסא בספר עשוי מעץ.'],['חלון','🪟',2,'חלון עשוי מזכוכית.'],['מסמר','🔩',3,'מסמר עשוי מברזל.'],['צעצוע לגו','🧱',0,'לגו עשוי מפלסטיק.']]);
+sort('mat','איזו תכונה מתאימה?',['מסיסות','מגנטיות','מוליך חום טוב','מוליך חום גרוע'],[
+ ['סוכר בכוס תה','🍵',0,'הסוכר מתמוסס במים: זו מסיסות.'],['מגנט שנדבק למקרר','🧲',1,'הוא נמשך למקרר: זו מגנטיות.'],['תחתית סיר מברזל','🍳',2,'החום עובר מהר אל האוכל.'],['ידית פלסטיק של סיר','🥘',3,'הידית לא מתחממת, כי פלסטיק הוא מוליך חום גרוע.']]);
+mc('mat','מהי תכונה מבדילה?',['תכונה שיש לחומר אחד בתערובת ולא לשאר החומרים','תכונה שיש לכל החומרים','רק הצבע של החומר','תכונה שיש רק למים'],0,'תכונה מבדילה היא תכונה שמבדילה בין החומרים בתערובת, ולכן אפשר להפריד לפיה.');
+tf('mat','לכל החומרים יש בדיוק אותן תכונות.',false,'לכל חומר יש תכונות משלו. למשל, ברזל נמשך למגנט ופלסטיק לא.');
+mc('mat','איזה מהחפצים הבאים הוא תערובת אחידה?',['תרופה (סירופ)','סלט ירקות','מרק ירקות','אדמה ואבנים'],0,'בתרופה לא רואים את החומרים, ולכן היא תערובת אחידה.');
+
+/* sep */
+order('sep','סדרו את שלבי ההפרדה של חומרים בתערובת:',['נשער אילו חומרים בתערובת ומהן התכונות שלהם','נחפש תכונה מבדילה','נבחר פעולה מתאימה','נפריד את החומרים'],'הסדר הנכון: מנחשים תכונות, מחפשים תכונה מבדילה, בוחרים פעולה ומפרידים.');
+sort('sep','התאימו לכל תערובת את הפעולה המתאימה:',['סינון','קירוב מגנט','אידוי'],[
+ ['אורז, אפונה ועדשים (תכונה: גודל)','🍚',0,'החורים במסננת קטנים מהאפונה, והחומרים הקטנים יותר עוברים.'],['חול ואבקת ברזל (תכונה: מגנטיות)','🧲',1,'אבקת הברזל נמשכת למגנט והחול לא.'],['מים ומלח (תכונה: מסיסות)','🧂',2,'מחממים, המים מתאדים והמלח נשאר.']]);
+mc('sep','איך מפרידים קמח מאבקת ברזל?',['מקרבים מגנט','מסננים במסננת','מוסיפים מים וממתינים','מחממים'],0,'אבקת ברזל נמשכת למגנט והקמח לא, ולכן מקרבים מגנט.','רמז: איזה חומר נמשך למגנט?');
+mc('sep','בתערובת של קמח ואבקת ברזל, מהי התכונה המבדילה?',['אבקת הברזל נמשכת למגנט והקמח לא','שני החומרים לבנים','שני החומרים מתמוססים','שני החומרים צפים'],0,'התכונה המבדילה היא מגנטיות.');
+mc('sep','יש לנו כוס תה עם מלח. איך מוציאים את המלח?',['מחממים עד שהמים מתאדים והמלח נשאר','מקרבים מגנט','מסננים במסננת','מערבבים עוד'],0,'כשהמים מתאדים המלח נשאר בסיר. זה אידוי.');
+mc('sep','מוסיפים מים לתערובת של חול ומלח. מה קורה?',['המלח מתמוסס והחול שוקע','החול מתמוסס והמלח שוקע','שניהם מתמוססים','שניהם צפים'],0,'מלח מסיס והחול לא. מסיסות היא התכונה המבדילה.');
+mc('sep','בעזרת איזה מכשיר מפרידים את הדם לחלקיו?',['סרכזת','מגנט','מסננת'],0,'הדם הוא תערובת, ומפרידים אותו בעזרת סרכזת.');
+mc('sep','בתערובת של חתיכות עץ וחול מוסיפים מים. מה אפשר לעשות?',['החתיכות צפות והחול שוקע, ולכן אפשר להפריד','הכול מתמוסס','הכול נעלם','הכול נדבק לדופן'],0,'עץ צף והחול לא. ציפה במים היא תכונה מבדילה.');
+Q.push({t:'machine',tp:'sep',noTest:true,q:'מכונת ההפרדה: נפריד תערובת של אבקת ברזל, חול, חתיכות עץ ומלח, שלב אחר שלב.',
+ e:'כל הכבוד! הפרדתם את כל החומרים: מגנט, ציפה במים, סינון ואידוי.',
+ stages:[
+  {rem:[['🔩','אבקת ברזל'],['🏖️','חול'],['🪵','חתיכות עץ'],['🧂','מלח']],q:'איך מפרידים את אבקת הברזל?',o:['מקרבים מגנט','מסננים במסננת','מאדים את התערובת','שופכים מים'],a:0,out:['🔩','אבקת ברזל'],tip:'לברזל יש תכונה מבדילה: הוא נמשך למגנט.'},
+  {rem:[['🏖️','חול'],['🪵','חתיכות עץ'],['🧂','מלח']],q:'שופכים מים. איזה חומר צף ואפשר להוציא אותו?',o:['חתיכות עץ','חול','מלח'],a:0,out:['🪵','חתיכות עץ'],tip:'עץ צף על המים. חול שוקע ומלח מתמוסס.'},
+  {rem:[['🏖️','חול'],['🧂','מלח (מומס במים)'],['💧','מים']],q:'המלח התמוסס והחול שוקע. איך מפרידים את החול?',o:['מסננים','מקרבים מגנט','מאדים'],a:0,out:['🏖️','חול'],tip:'החול לא התמוסס, ולכן המסננת עוצרת אותו.'},
+  {rem:[['🧂','מלח (מומס במים)'],['💧','מים']],q:'נשארו מים ומלח מומס. איך מקבלים את המלח?',o:['מחממים ומאדים את המים','מסננים','מקרבים מגנט'],a:0,out:['🧂','מלח'],tip:'המלח מומס ועובר דרך המסננת. מאדים את המים והמלח נשאר.'}]});
+
+/* sol */
+sort('sol','התאימו: מי הממס, מי המומס ומי התמיסה?',['ממס','מומס','תמיסה'],[
+ ['המים (במי סוכר)','💧',0,'המים הם הממס, החומר שבו מתמוסס הסוכר.'],['הסוכר (במי סוכר)','🍬',1,'הסוכר הוא המומס, החומר שמתמוסס.'],['מי הסוכר','🥛',2,'התערובת של מים וסוכר נקראת תמיסה.']]);
+sort('sol','מה יקרה לחומר כשנכניס אותו לכוס מים?',['צף','שוקע','מתמוסס'],[
+ ['חול','🏖️',1,'חול שוקע לתחתית.'],['סוכר','🍬',2,'סוכר מסיס במים.'],['פלפל שחור','🌶️',0,'פלפל צף.'],['שבבי מחק','🧽',0,'שבבי מחק צפים.'],['קפה נמס','☕',2,'קפה נמס מתמוסס במים.'],['שמן','🛢️',0,'שמן צף על המים.'],['שבבי עיפרון','✏️',0,'שבבי עיפרון צפים.'],['מלח','🧂',2,'מלח מסיס במים.']]);
+mc('sol','מה קורה לחלקיקי הסוכר כשמערבבים סוכר במים?',['הם נפרדים ומתפזרים בין חלקיקי המים','הם נשארים צמודים ושוקעים','הם נשארים צמודים וצפים','הם נעלמים לגמרי'],0,'חלקיקי הסוכר מתפזרים בין חלקיקי המים. זה התהליך שנקרא המסה.','רמז: למה אי אפשר לראות את הסוכר?');
+mc('sol','מה קורה לגרגירי החול במים?',['הם לא מתפזרים בין חלקיקי המים ושוקעים','הם מתפזרים בין חלקיקי המים','הם מתמוססים','הם נעלמים'],0,'חול אינו מסיס, ולכן הוא לא מתמוסס ושוקע לתחתית.');
+mc('sol','מהי מסיסות?',['תכונה של חומר להתמוסס במים','פעולה שמפרידה בעזרת מגנט','יכולת של חומר לצוף','יכולת של חומר להוליך חום'],0,'מסיסות במים היא תכונה של חומר.');
+mc('sol','מערבבים סוכר במים והסוכר נעלם מהעין. האם הוא עדיין שם?',['כן, אפשר להרגיש טעם מתוק','לא, הוא נעלם','כן, הוא שוקע בתחתית','לא, הוא התאדה'],0,'הסוכר התפזר בין חלקיקי המים, ולכן הוא עדיין שם וטעים מתוק.');
+mc('sol','מסננים מי סוכר במסננת. האם המים עדיין מתוקים?',['כן, חלקיקי הסוכר קטנים וחולפים דרך המסננת','לא, המסננת עצרה את הסוכר','לא, הסוכר שקע','כן, כי המסננת מתוקה'],0,'חלקיקי הסוכר קטנים מאוד ועוברים בין חורי המסננת, ולכן הסינון לא מפריד סוכר מומס.');
+mc('sol','איך מוציאים את המלח מכוס תה או ממים מלוחים?',['מחממים עד שהמים מתאדים','מקרבים מגנט','מסננים בבד','מוסיפים עוד מים'],0,'המים מתאדים והמלח נשאר. כך הוציאו בכיתה את המלח מהתה.');
+tf('sol','כל חומר מתמוסס במים.',false,'חול, שמן ופלפל לא מתמוססים. רק חומרים מסיסים מתמוססים.');
+mc('sol','ממה מורכבת תמיסת מי סוכר?',['מים (ממס) וסוכר (מומס)','מים ושמן','חול וסוכר','סוכר ומלח בלבד'],0,'במי סוכר המים הם הממס והסוכר הוא המומס.');
+
+/* mag */
+sort('mag','האם המגנט מושך את החפץ?',['נמשך למגנט','לא נמשך'],[
+ ['מהדק מברזל','📎',0,'ברזל נמשך למגנט.'],['מפתח מברזל','🗝️',0,'ברזל נמשך למגנט.'],['מסמר מברזל','🔩',0,'ברזל נמשך למגנט.'],['מחק','🧽',1,'מחק עשוי מגומי, וגומי לא נמשך.'],['כוס פלסטיק','🥤',1,'פלסטיק לא נמשך.'],['כפית עץ','🥄',1,'עץ לא נמשך.'],['טבעת זהב','💍',1,'זהב הוא מתכת, אבל הוא לא נמשך למגנט.'],['נייר אלומיניום','🪞',1,'אלומיניום הוא מתכת, אבל הוא לא נמשך למגנט.']]);
+mc('mag','אילו שלוש מתכות נמשכות למגנט?',['ברזל, ניקל וקובלט','זהב, כסף ונחושת','אלומיניום, עופרת ופח','עץ, זכוכית וגומי'],0,'ברזל, ניקל וקובלט. הסימן לזכור: ב.נ.ק.','רמז: ב.נ.ק');
+tf('mag','שני מגנטים תמיד נמשכים זה לזה.',false,'לפעמים הם נמשכים ולפעמים דוחים, תלוי באיזה קטבים מקרבים.');
+mc('mag','שני מגנטים נמשכים זה לזה. איך גורמים להם לדחות זה את זה?',['הופכים מגנט אחד','הופכים את שני המגנטים','מקרבים אותם עוד יותר','מחממים אותם'],0,'כשהופכים מגנט אחד, מתקרבים קטבים זהים והם דוחים. אם הופכים את שניהם, הם עדיין נמשכים.','רמז: קטבים זהים דוחים.');
+poles('צ','ד');poles('צ','צ');poles('ד','ד');poles('ד','צ');
+mc('mag','איך קוראים לשני הקטבים של מגנט?',['צפוני ודרומי','חם וקר','חיובי ושלילי','ימני ושמאלי'],0,'לכל מגנט יש קוטב צפוני וקוטב דרומי.');
+mc('mag','למה רכבת המגלב מרחפת מעל הפסים?',['המגנטים ברכבת ובפסים דוחים זה את זה','יש לה כנפיים','יש לה מדחף','מים מרימים אותה'],0,'המגנטים דוחים זה את זה, והרכבת מרחפת. כך אין חיכוך והיא נוסעת מהר מאוד.');
+mc('mag','מה הקשר בין מגנטיות, כדור הארץ ובעלי חיים?',['כדור הארץ הוא מגנט ענק ובעלי חיים משתמשים בו כדי למצוא את הדרך','כדור הארץ עשוי מברזל בלבד','בעלי חיים נמשכים למגנט','אין שום קשר'],0,'לכדור הארץ יש קוטב צפוני ודרומי. צבות ים, לווייתנים וציפורים משתמשים בכך כדי להתמצא.');
+mc('mag','תמונה נדבקת למקרר בעזרת מגנט. איזו תכונה זו?',['מגנטיות','מסיסות','הולכת חום','ציפה'],0,'דלת המקרר עשויה מברזל והמגנט נמשך אליה. זו מגנטיות.');
+tf('mag','מגנט מושך כל חפץ שעשוי ממתכת.',false,'מגנט מושך רק חפצים מברזל, ניקל וקובלט. זהב ואלומיניום לא נמשכים.');
+mc('mag','איפה משתמשים בכוחות מגנטיים בחיי היום־יום?',['במאוורר, בטלוויזיה ובאורגנית','רק בצעצועים','רק בחול','בשום מקום'],0,'בני אדם משתמשים בכוחות מגנטיים במנועים, בטלוויזיה, באורגנית ועוד.');
+
+/* heat */
+mc('heat','מהי הולכת חום?',['התפשטות חום מהחלק החם אל החלק הקר של החומר','חומר שמתמוסס במים','משיכה של ברזל למגנט','ציפה על המים'],0,'כשמחממים קצה של חפץ, החום עובר אל שאר החלקים. זו הולכת חום.');
+mc('heat','חומר שמתחמם מהר נקרא:',['מוליך חום טוב','מוליך חום גרוע','ממס','מומס'],0,'חומר שמתחמם מהר הוא מוליך חום טוב.');
+sort('heat','מוליך חום טוב או גרוע (מבודד)?',['מוליך חום טוב','מוליך חום גרוע (מבודד)'],[
+ ['נחושת','🥉',0,'מתכות מוליכות חום טוב.'],['ברזל','⚙️',0,'מתכות מוליכות חום טוב.'],['אלומיניום','🥫',0,'מתכות מוליכות חום טוב.'],['פלסטיק','🧴',1,'פלסטיק מוליך חום גרוע.'],['עץ','🪵',1,'עץ מוליך חום גרוע.'],['זכוכית','🪟',1,'זכוכית מוליכה חום גרוע.'],['אוויר','🌬️',1,'אוויר הוא מוליך חום גרוע מאוד.'],['קלקר וספוג','🧽',1,'יש בהם הרבה חללי אוויר, ולכן הם מוליכי חום גרועים.']]);
+mc('heat','איזה חומר מוליך חום טוב?',['ברזל','עץ','פלסטיק','זכוכית'],0,'ברזל הוא מתכת, ומתכות הן מוליכי חום טובים.');
+mc('heat','איזה מהחומרים הוא מוליך החום הגרוע ביותר?',['אוויר','ברזל','נחושת','אלומיניום'],0,'האוויר הוא מוליך החום הגרוע ביותר.');
+mc('heat','למה ידית הסיר עשויה מפלסטיק או מעץ?',['הם מוליכי חום גרועים, ולכן הידית לא נשרפת','הם זולים','הם מוליכי חום טובים','הם נמשכים למגנט'],0,'חומר שמוליך חום גרוע לא מתחמם מהר, ולכן אפשר להחזיק את הידית.');
+mc('heat','למה תחתית הסיר עשויה ממתכת?',['מתכת מוליכה חום טוב והאוכל מתחמם מהר','מתכת צפה','מתכת מתמוססת','מתכת מוליכה חום גרוע'],0,'מתכת מעבירה את החום מהאש אל האוכל במהירות.');
+mc('heat','בניסוי הכניסו מוטות מחומרים שונים למים חמימים. איזה מוט התחמם הכי לאט?',['מוט העץ או הפלסטיק','מוט הנחושת','מוט האלומיניום','מוט הברזל'],0,'עץ ופלסטיק מוליכי חום גרועים ולכן מתחממים לאט.');
+mc('heat','למה בונים בתים מבלוקים עם חללי אוויר?',['אוויר הוא מוליך חום גרוע, ולכן הבית קריר בקיץ וחם בחורף','כדי שיהיה קל לשאת אותם','כדי שהבית יהיה מגנטי','כדי שהם יצופו'],0,'האוויר שבחללים מבודד את הבית מהחום ומהקור שבחוץ.');
+mc('heat','למה שכבת שומן עוזרת לבעלי חיים בקור?',['שומן מוליך חום גרוע ושומר על חום הגוף','שומן מתמוסס במים','שומן נמשך למגנט','שומן מוליך חום טוב'],0,'בניסוי "כפפת השומן" ראינו שהשומן מבודד ושומר על החום.');
+mc('heat','איך ציפור שומרת על חום הגוף בחורף?',['מנפחת את הנוצות כדי לכלוא אוויר מבודד','מחליפה צבע','נדבקת למגנט','שותה מים קרים'],0,'האוויר שבין הנוצות מוליך חום גרוע ושומר על חום הגוף.');
+tf('heat','כפית פלסטיק בתה חם מתחממת מהר יותר מכפית מתכת.',false,'מתכת מוליכה חום טוב ולכן כפית מתכת מתחממת מהר יותר.');
+
+/* teacher's summary and review sheet (flagged) */
+{const n0=Q.length;
+sort('mat','חומר או מוצר?',['חומר','מוצר'],[
+ ['ברזל','🔩',0,'ברזל הוא חומר.'],['חול','🏖️',0,'חול הוא חומר.'],['זכוכית','🪟',0,'זכוכית היא חומר.'],['פלסטיק','🧴',0,'פלסטיק הוא חומר.'],['נייר','📄',0,'נייר הוא חומר.'],
+ ['תיק','🎒',1,'תיק הוא מוצר: חפץ שעשוי מחומר.'],['שולחן','🍽️',1,'שולחן הוא מוצר.'],['מחברת','📓',1,'מחברת היא מוצר.'],['חולצה','👕',1,'חולצה היא מוצר.'],['דלת','🚪',1,'דלת היא מוצר.'],['בקבוק זכוכית','🍾',1,'בקבוק זכוכית הוא מוצר שעשוי מהחומר זכוכית.'],['מחק','🧽',1,'מחק הוא מוצר.'],['כוס פלסטיק','🥤',1,'כוס פלסטיק היא מוצר שעשוי מהחומר פלסטיק.'],['סרגל','📏',1,'סרגל הוא מוצר.'],['קלמר','👝',1,'קלמר הוא מוצר.']]);
+mc('mat','מהו חומר?',['מה שממנו עשויים חפצים','חפץ שעשוי מחומר','תכונה של מגנט','תערובת של מים וסוכר'],0,'חומר הוא מה שממנו עשויים חפצים: פלסטיק, ברזל, זכוכית, נייר, חול.');
+mc('mat','מהו מוצר?',['חפץ שעשוי מחומר','מה שממנו עשויים חפצים','תכונה של חומר','פעולה של הפרדה'],0,'מוצר הוא חפץ שעשוי מחומר, למשל בקבוק פלסטיק, סרגל, קלמר, מחברת או כוס זכוכית.');
+mc('mat','לפי מה בוחרים חומר למוצר?',['לפי התכונה המתאימה לשימוש','לפי הצבע בלבד','לפי המחיר בלבד','לפי השם של המוצר'],0,'לחומרים שונים יש תכונות שונות, ובוחרים חומר לפי התכונה המתאימה לשימוש.');
+mc('heat','כף לערבוב תבשיל חם עשויה מעץ. למה?',['עץ מבודד חום, ולכן הכף לא מתחממת מהר','עץ מוליך חום היטב','עץ נמשך למגנט','עץ מתמוסס במים'],0,'עץ ופלסטיק מבודדים חום, ולכן עושים מהם ידיות של סירים וכפות לערבוב תבשיל חם.');
+sort('heat','מוליך חום או מבודד חום?',['מוליך חום היטב','מבודד חום'],[
+ ['מתכת','🔩',0,'מתכות מוליכות חום היטב.'],['פלסטיק','🧴',1,'פלסטיק מבודד חום.'],['עץ','🪵',1,'עץ מבודד חום.'],['ברזל','⚙️',0,'ברזל הוא מתכת ומוליך חום היטב.'],['אלומיניום','🥫',0,'אלומיניום הוא מתכת ומוליך חום היטב.']]);
+mc('mag','רון קירב מגנט אל מסמר, והמסמר נמשך אל המגנט. מה גרם למגנט למשוך את המסמר?',['המסמר עשוי מברזל','המסמר עשוי מפלסטיק','המסמר מבודד חום','המסמר מתמוסס במים'],0,'ברזל נמשך למגנט, ולכן המגנט משך את המסמר.');
+tf('sol','חול מתמוסס במים.',false,'חול לא מתמוסס במים. רק חומרים מסיסים, כמו סוכר ומלח, מתמוססים.');
+tf('mag','פלסטיק נמשך למגנט.',false,'פלסטיק לא נמשך למגנט. רק ברזל, ניקל וקובלט נמשכים.');
+tf('mag','אלומיניום נמשך למגנט.',false,'אלומיניום הוא מתכת, אבל הוא לא נמשך למגנט.');
+tf('heat','מתכת מוליכה חום בצורה טובה.',true,'מתכות, כמו ברזל ואלומיניום, מוליכות חום היטב.');
+tf('heat','בידיות של סירים מנצלים תכונת בידוד חום.',true,'ידיות הסירים עשויות מחומר מבודד, ולכן הן לא מתחממות מהר.');
+Q.slice(n0).forEach(q=>q.teacher=true);}
+
+/* ---------- state ---------- */
+let player=store.get('sci27_player');
+const PLAYERS=[{n:'אלודי',a:'🐰'},{n:'מעיין',a:'🐼'}];
+function prog(){return store.get('sci27_'+player)||{topics:{},test:null};}
+function saveProg(p){store.set('sci27_'+player,p);}
+function starsFor(f){return f>=.85?3:f>=.6?2:f>0.25?1:0;}
+function starsEl(n){return h('div',{class:'stars','aria-label':n+' כוכבים'},[0,1,2].map(i=>h('span',{class:i<n?'on':''},'★')));}
+function burst(n=22){const em=['⭐','🎉','✨','🧪','🧲','🔥'];for(let i=0;i<n;i++){const s=h('span',{class:'confetti'},pick(em));s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.5+'s';document.body.append(s);setTimeout(()=>s.remove(),2600);}}
+function daysLeft(){const t=new Date(2026,11,27);const n=new Date();n.setHours(0,0,0,0);return Math.round((t-n)/86400000);}
+
+/* ---------- screens ---------- */
+function pickPlayer(){
+  show(h('div',{},
+    h('div',{class:'hero'},h('div',{class:'mascot'},'🦔'),h('div',{},h('h1',{},'מעבדת המדענים'),h('p',{},'חוזרים יחד על חומרים, מגנטיות, מסיסות והולכת חום.'))),
+    h('div',{class:'panel'},h('h2',{},'מי משחק עכשיו?'),
+      h('div',{class:'who-btns'},PLAYERS.map(p=>h('button',{class:'btn',onclick:()=>{player=p.n;store.set('sci27_player',player);home();}},h('span',{},p.a),p.n))))));
+}
+function topBar(){
+  const p=PLAYERS.find(x=>x.n===player)||PLAYERS[0];
+  return h('div',{class:'top'},h('div',{class:'who'},h('span',{class:'av'},p.a),'שלום '+p.n+'!'),h('button',{class:'link',onclick:pickPlayer},'החלפת שחקן'));
+}
+function home(){
+  const pr=prog();const d=daysLeft();
+  const grid=h('div',{class:'grid'},TOPICS.concat([TMAP.teacher]).map(t=>{
+    const s=(pr.topics[t.id]||{}).stars||0;
+    return h('button',{class:'tcard',style:{'--c':t.c},onclick:()=>topicScreen(t.id)},h('div',{class:'ic'},t.ic),h('h3',{},t.name),starsEl(s));
+  }));
+  show(h('div',{},topBar(),
+    h('div',{class:'hero'},h('div',{class:'mascot'},'🦔'),h('div',{},h('h1',{},'מעבדת המדענים'),
+      h('p',{},d>0?`עוד ${d} ימים לבוחן ביום ראשון 27.12. בואו נתכונן!`:d===0?'היום הבוחן. בהצלחה!':'בחרו נושא ותרגלו.'))),
+    h('h2',{style:{margin:'4px 0 12px'}},'בחרו נושא לתרגול'),grid,
+    h('div',{class:'testcard'},h('div',{},h('h2',{},'🎯 המבחן הגדול'),h('p',{},'20 שאלות מעורבות מכל הנושאים, עם כפתור רמז. הציון בסוף.'),
+      pr.test?h('span',{class:'pill'},`שיא: ${pr.test.best} מתוך 100`):null),
+      h('button',{class:'btn big',style:{maxWidth:'320px',background:'var(--mag)'},onclick:startTest},'התחילו מבחן'))));
+}
+function topicScreen(id){
+  const t=TMAP[id];
+  const labName={machine:'⚗️ מכונת ההפרדה',dissolve:'🥤 מעבדת ההמסה',magnet:'🧲 מעבדת המגנט',heat:'🌡️ מעבדת החימום'}[t.lab];
+  show(h('div',{style:{'--c':t.c}},topBar(),
+    h('div',{class:'thead'},h('div',{class:'ic'},t.ic),h('h1',{},t.name)),
+    h('div',{class:'panel',style:{'--c':t.c}},h('h2',{},'כדאי לזכור'),h('ul',{class:'notes',html:t.notes.map(n=>'<li>'+n+'</li>').join('')})),
+    h('div',{class:'row'},
+      t.lab&&t.lab!=='machine'?h('button',{class:'btn big',style:{background:t.c},onclick:()=>labScreen(t)},labName):null,
+      h('button',{class:'btn big go',onclick:()=>startLearn(id)},'✏️ תרגול והבנה')),
+    h('p',{},h('button',{class:'link',onclick:home},'‹ חזרה לכל הנושאים'))));
+}
+function labScreen(t){
+  const back=()=>topicScreen(t.id);
+  const body={dissolve:dissolveLab,magnet:magnetLab,heat:heatLab}[t.lab](t);
+  show(h('div',{style:{'--c':t.c}},h('button',{class:'link',onclick:back},'‹ חזרה לנושא'),body));
+}
+
+/* ---------- labs ---------- */
+function magnetLab(t){
+  const items=[['📎','מהדק',1],['🗝️','מפתח',1],['🔩','מסמר ברזל',1],['✏️','עיפרון',0],['🥤','כוס פלסטיק',0],['🥄','כפית עץ',0],['💍','טבעת זהב',0],['🧽','מחק',0]];
+  let done=0;const mag=h('div',{class:'magnet'},'🧲');const conc=h('div',{class:'conc',hidden:true},'🔎 מה גילינו? המגנט מושך חפצים מברזל. לא כל החומרים נמשכים, וגם לא כל המתכות: טבעת הזהב לא נמשכה.');
+  const cnt=h('p',{},`נבדקו 0 מתוך ${items.length}`);
+  const grid=h('div',{class:'mgrid'},items.map(([e,n,m])=>{
+    const r=h('div',{class:'r'});
+    const b=h('button',{class:'mi',type:'button'},h('span',{class:'e'},e),n,r);
+    b.onclick=()=>{if(b.dataset.t)return;b.dataset.t=1;mag.classList.remove('zap');void mag.offsetWidth;mag.classList.add('zap');
+      if(m){b.classList.add('stuck');r.textContent='נמשך! ✔';r.style.color='var(--good)';}else{b.classList.add('nope');r.textContent='לא נמשך ✘';r.style.color='var(--bad)';}
+      done++;cnt.textContent=`נבדקו ${done} מתוך ${items.length}`;if(done===items.length){conc.hidden=false;burst(12);}};
+    return b;}));
+  return h('div',{class:'lab'},h('h2',{},'🧲 מעבדת המגנט'),h('p',{},'לחצו על כל חפץ כדי להקריב אליו את המגנט ולבדוק אם הוא נמשך.'),mag,grid,cnt,conc);
+}
+function dissolveLab(t){
+  const mats=[['🏖️','חול','sink','#d9b26f'],['🍬','סוכר','dis','#ffffff'],['🧂','מלח','dis','#f1f1f1'],['🌶️','פלפל שחור','float','#333'],['🛢️','שמן','float','#f2c230'],['☕','קפה נמס','dis','#6b3f1d'],['🧽','שבבי מחק','float','#f58aa6'],['✏️','שבבי עיפרון','float','#e0a82e']];
+  const water=h('div',{class:'water'}),glass=h('div',{class:'glass'},water);
+  const msg=h('div',{class:'conc'},'בחרו חומר והוסיפו אותו לכוס המים.');
+  const texts={sink:n=>`${n} שוקע לתחתית. הוא לא התמוסס: אי אפשר לראות אותו מתפזר במים.`,float:n=>`${n} צף על המים ולא מתמוסס.`,dis:n=>`${n} התמוסס! חלקיקיו התפזרו בין חלקיקי המים. המים הם הממס, ${n} הוא המומס, והתערובת היא תמיסה.`};
+  const tint={'קפה נמס':'rgba(120,70,30,.55)'};
+  function add(m){
+    msg.textContent=texts[m[2]](m[1]);
+    for(let i=0;i<14;i++){const p=h('span',{class:'pt '+m[2]});p.style.left=(14+Math.random()*68)+'%';p.style.background=m[3];p.style.boxShadow='0 0 0 1px rgba(0,0,0,.25)';p.style.animationDelay=(Math.random()*.7)+'s';glass.append(p);
+      if(m[2]==='dis')setTimeout(()=>p.remove(),4200);}
+    if(tint[m[1]])setTimeout(()=>{water.style.background=tint[m[1]];},1800);
+  }
+  const chips=h('div',{class:'chips'},mats.map(m=>h('button',{class:'btn',style:{background:'var(--sol)'},onclick:()=>add(m)},m[0]+' '+m[1])));
+  const reset=h('button',{class:'btn alt',onclick:()=>{glass.querySelectorAll('.pt').forEach(x=>x.remove());water.style.background='';msg.textContent='כוס חדשה ונקייה. בחרו חומר.';}},'🧼 כוס חדשה');
+  return h('div',{class:'lab'},h('h2',{},'🥤 מעבדת ההמסה'),h('p',{},'הוסיפו חומרים לכוס מים וגלו מי מתמוסס, מי צף ומי שוקע.'),h('div',{class:'glassbox'},glass),chips,h('p',{style:{textAlign:'center',marginTop:'12px'}},reset),msg);
+}
+function heatLab(t){
+  const rods=[['נחושת','#c77b3b','2s',100],['אלומיניום','#b6bfca','3s',100],['ברזל','#6b7280','5.5s',100],['פלסטיק','#38bdf8','7s',16],['עץ','#a16207','7s',11]];
+  const clock=h('div',{class:'clock'},'⏱ 0 שניות');const msg=h('div',{class:'conc',hidden:true},'🔎 מה גילינו? המתכות התחממו מהר: הן מוליכי חום טובים. הפלסטיק והעץ התחממו לאט: הם מוליכי חום גרועים.');
+  const fills=[];
+  const row=h('div',{class:'rods'},rods.map(r=>{const f=h('i');f.style.setProperty('--d',r[2]);fills.push([f,r[3]]);return h('div',{class:'rodw'},h('div',{class:'rod',style:{'--rc':r[1]}},f),r[0]);}));
+  let tm=null;
+  const go=h('button',{class:'btn',style:{background:'var(--heat)'}},'▶ הכניסו את המוטות למים חמימים');
+  go.onclick=()=>{reset();void document.body.offsetWidth;go.disabled=true;fills.forEach(([f,p])=>f.style.height=p+'%');let s=0;tm=setInterval(()=>{s+=60/70;clock.textContent='⏱ '+Math.min(60,Math.round(s))+' שניות';if(s>=60){clearInterval(tm);msg.hidden=false;go.disabled=false;go.textContent='↺ ניסוי נוסף';}},100);};
+  function reset(){clearInterval(tm);fills.forEach(([f])=>{f.style.transition='none';f.style.height='0';void f.offsetWidth;f.style.transition='';});clock.textContent='⏱ 0 שניות';msg.hidden=true;}
+  return h('div',{class:'lab'},h('h2',{},'🌡️ מעבדת החימום'),h('p',{},'חמישה מוטות מחומרים שונים עומדים בכוס מים חמימים. לחצו והסתכלו איך החום עולה במוטות.'),row,h('div',{class:'hotcup'},'מים חמימים 🔥'),h('p',{style:{textAlign:'center'}},clock),h('p',{style:{textAlign:'center'}},go),msg);
+}
+
+/* ---------- quiz engine ---------- */
+const PRAISE=['כל הכבוד!','מצוין!','יפה מאוד!','בדיוק כך!','וואו, נכון!'];
+const OOPS=['כמעט!','לא בדיוק, אבל כבר קרובים.','אופס, בואו נבין למה.'];
+function prep(q,mode){
+  const p=Object.assign({},q);
+  if(q.t==='mc'){let o=q.o.map((t,i)=>({t,ok:i===q.a}));if(!q.fixed)o=shuf(o);p.opts=o;}
+  if(q.t==='sort')p.its=shuf(q.items).slice(0,mode==='test'?5:8);
+  if(q.t==='order'){let s;do{s=shuf(q.steps.map((t,i)=>({t,i})));}while(s.every((x,i)=>x.i===i));p.shuffled=s;}
+  return p;
+}
+function testHint(q,card){
+  const box=h('div',{class:'hint'});
+  if(q.h)box.append(h('p',{},q.h));
+  if(q.t==='mc'&&q.o.length>=3){
+    const right=q.o[q.a];
+    const wrongs=shuf([...card.querySelectorAll('.opt')].filter(b=>b.textContent!==right&&!b.classList.contains('sel')));
+    wrongs.slice(0,2).forEach(b=>{b.disabled=true;b.style.opacity='.3';b.style.textDecoration='line-through';});
+    box.append(h('p',{},'הורדנו שתי תשובות שאינן נכונות.'));
+  }else if(!q.h){
+    const t=TMAP[q.tp];box.append(h('p',{},'חזרו על מה שלמדנו ב'+t.name+':'),h('ul',{class:'notes',html:t.notes.map(n=>'<li>'+n+'</li>').join('')}));
+  }
+  return box;
+}
+function answerText(q){
+  if(q.t==='mc')return q.o[q.a];
+  if(q.t==='sort')return q.items.map(i=>i.l+' ← '+q.cats[i.c]).join(' | ');
+  if(q.t==='order')return q.steps.map((s,i)=>(i+1)+'. '+s).join(' | ');
+  return '';
+}
+function runQuiz(o){
+  const S={i:0,first:[],hint:[],mode:o.mode};
+  const root=h('div',{style:{'--c':o.color}});
+  const bar=h('i');
+  const cnt=h('span',{class:'cnt'});
+  const card=h('div',{class:'qcard'});
+  root.append(h('div',{class:'qhead'},h('button',{class:'link',onclick:o.onExit},'✕ יציאה'),h('div',{class:'bar'},bar),cnt),card);
+  function draw(){
+    if(S.i>=o.qs.length)return o.onDone(S);
+    const q=prep(o.qs[S.i],o.mode);
+    bar.style.width=(S.i/o.qs.length*100)+'%';cnt.textContent=`שאלה ${S.i+1} מתוך ${o.qs.length}`;
+    card.innerHTML='';
+    const fb=h('div');
+    const ctx={mode:o.mode,commit(points,extra){
+      if(S.first[S.i]===undefined)S.first[S.i]=points;
+      if(o.mode==='test'){S.i++;setTimeout(draw,150);return;}
+      const ok=points>=.999;fb.className='fb '+(ok?'ok':'bad');fb.innerHTML='';
+      fb.append(h('b',{},ok?pick(PRAISE):pick(OOPS)),q.e?h('p',{},q.e):null,extra||null);
+      const acts=h('div',{class:'acts'});
+      if(!ok&&q.t!=='machine')acts.append(h('button',{class:'btn alt',onclick:()=>draw()},'↺ נסו שוב'));
+      acts.append(h('button',{class:'btn go',onclick:()=>{S.i++;draw();}},S.i+1>=o.qs.length?'סיום ›':'המשך ›'));
+      fb.append(acts);if(ok)burst(10);fb.scrollIntoView({block:'nearest',behavior:'smooth'});
+    }};
+    card.append(h('div',{class:'qtext'},q.q));
+    if(q.svg)card.append(h('div',{class:'svgbox',html:q.svg}));
+    card.append(({mc:mcBody,sort:sortBody,order:orderBody,machine:machineBody})[q.t](q,ctx));
+    if(o.mode==='learn'&&q.h){const hb=h('button',{class:'hintbtn',type:'button'},'💡 רמז');hb.onclick=()=>{hb.replaceWith(h('div',{class:'hint'},q.h));};card.append(hb);}
+    if(o.mode==='test'){const tb=h('button',{class:'hintbtn',type:'button'},'💡 רמז (לא משפיע על הציון)');tb.onclick=()=>{S.hint[S.i]=true;tb.replaceWith(testHint(q,card));};card.append(tb);}
+    card.append(fb);
+  }
+  draw();return root;
+}
+function mcBody(p,ctx){
+  const wrap=h('div',{class:'opts'});let locked=false,sel=null;
+  const conf=h('button',{class:'btn go',disabled:true,type:'button'},'אישור ›');
+  p.opts.forEach(op=>{
+    const b=h('button',{class:'opt',type:'button'},op.t);
+    b.onclick=()=>{
+      if(locked)return;
+      if(ctx.mode==='learn'){locked=true;b.classList.add(op.ok?'right':'wrong');ctx.commit(op.ok?1:0);}
+      else{sel=op;wrap.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');conf.disabled=false;}};
+    wrap.append(b);});
+  conf.onclick=()=>{if(!sel||locked)return;locked=true;ctx.commit(sel.ok?1:0);};
+  const box=h('div',{},wrap);if(ctx.mode==='test')box.append(h('div',{class:'foot'},conf));return box;
+}
+function sortBody(p,ctx){
+  const its=p.its;let k=0,mist=0,right=0;
+  const dots=h('div',{class:'dots'},its.map(()=>h('i')));
+  const item=h('div',{class:'item'});const tip=h('p',{class:'tip'});const cats=h('div',{class:'cats'});
+  const colors=['#2f7fe8','#e5484d','#0fb5a6','#f5821f'];
+  function show1(){dots.children[k]&&dots.children[k].classList.add('n');item.className='item';item.innerHTML='';item.append(h('span',{class:'em'},its[k].em),h('span',{},its[k].l));tip.textContent=ctx.mode==='learn'?'בחרו לאן הפריט שייך':'';}
+  p.cats.forEach((c,i)=>{const b=h('button',{class:'cat',type:'button',style:{'--c2':p.cats.length===2?(i?'#e5484d':'#1f9d62'):colors[i%4]}},c);
+    b.onclick=()=>{
+      if(k<0||k>=its.length)return;const it=its[k],ok=it.c===i;
+      if(ctx.mode==='test'){if(ok)right++;dots.children[k].className='d';dots.children[k].style.background='var(--sol)';next();return;}
+      if(ok){right+=mist===0?0:0;item.classList.add('yes');tip.textContent='✔ '+it.x;dots.children[k].className='d';dots.children[k].style.background='';const kk=k;k=-1;setTimeout(()=>{k=kk;next();},ok?1100:0);}
+      else{mist++;item.classList.remove('shake');void item.offsetWidth;item.classList.add('shake');tip.textContent='לא בדיוק. נסו שוב. '+(it.x?'':'');}
+    };cats.append(b);});
+  function next(){k++;if(k>=its.length){const pts=ctx.mode==='test'?right/its.length:Math.max(0,1-mist/its.length);k=its.length;ctx.commit(pts);return;}show1();}
+  show1();return h('div',{},dots,item,tip,cats);
+}
+function orderBody(p,ctx){
+  const n=p.shuffled.length;const chosen=[];let locked=false;
+  const ans=h('ol',{class:'ans'});const pool=h('div',{class:'pool'});
+  const chk=h('button',{class:'btn go',disabled:true,type:'button'},ctx.mode==='test'?'אישור ›':'בדיקה ✓');
+  function refresh(){ans.innerHTML='';pool.innerHTML='';
+    chosen.forEach((it,i)=>ans.append(h('li',{onclick:()=>{if(locked)return;chosen.splice(i,1);refresh();}},it.t)));
+    p.shuffled.filter(it=>!chosen.includes(it)).forEach(it=>pool.append(h('button',{class:'chip',type:'button',onclick:()=>{if(locked)return;chosen.push(it);refresh();}},it.t)));
+    chk.disabled=chosen.length!==n;}
+  chk.onclick=()=>{if(locked)return;locked=true;const pts=chosen.filter((it,i)=>it.i===i).length/n;
+    if(ctx.mode==='learn')[...ans.children].forEach((li,i)=>li.className=chosen[i].i===i?'g':'b');
+    ctx.commit(pts);};
+  refresh();
+  return h('div',{},h('p',{class:'tip'},'לחצו על השלבים לפי הסדר. לחיצה על שלב שבחרתם מחזירה אותו.'),ans,pool,h('div',{class:'foot'},chk));
+}
+function machineBody(p,ctx){
+  const st=p.stages;let k=0,mist=0;
+  const mix=h('div',{class:'mixrow'});const qq=h('p',{class:'mq'});const opts=h('div',{class:'opts'});const note=h('p',{class:'note'});
+  const shelf=h('div',{class:'shelf'},h('small',{},'חומרים שהפרדנו:'));
+  function stage(){mix.innerHTML='';st[k].rem.forEach(([e,t])=>mix.append(h('span',{class:'tok'},e+' '+t)));qq.textContent=st[k].q;opts.innerHTML='';note.textContent='';
+    shuf(st[k].o.map((t,i)=>({t,ok:i===st[k].a}))).forEach(op=>opts.append(h('button',{class:'opt',type:'button',onclick:()=>{
+      if(op.ok){shelf.append(h('span',{class:'tok'},st[k].out.join(' ')));k++;if(k<st.length)stage();else{mix.innerHTML='';qq.textContent='התערובת הופרדה כולה!';opts.innerHTML='';note.textContent='';ctx.commit(Math.max(0,1-mist/st.length));}}
+      else{mist++;note.textContent='לא בדיוק. '+st[k].tip;}}},op.t)));}
+  stage();return h('div',{class:'machine'},h('p',{},'התערובת שלנו:'),mix,qq,opts,note,shelf);
+}
+
+/* ---------- flows ---------- */
+function startLearn(id){
+  const t=TMAP[id];let qs=shuf(Q.filter(q=>id==='teacher'?q.teacher:q.tp===id));
+  qs.sort((a,b)=>(a.t==='machine'?-1:0)-(b.t==='machine'?-1:0));
+  show(h('div',{},topBar(),runQuiz({qs,mode:'learn',color:t.c,onExit:()=>topicScreen(id),onDone:S=>{
+    const fr=S.first.reduce((a,b)=>a+(b||0),0)/qs.length,st=starsFor(fr);
+    const pr=prog();const old=(pr.topics[id]||{}).stars||0;pr.topics[id]={stars:Math.max(old,st)};saveProg(pr);burst(30);
+    const missed=qs.filter((q,i)=>(S.first[i]||0)<.999&&q.t!=='machine');
+    show(h('div',{style:{'--c':t.c}},topBar(),h('div',{class:'panel'},h('h1',{style:{textAlign:'center'}},st===3?'מדהים!':st>=1?'כל הכבוד!':'ממשיכים להתאמן!'),
+      h('div',{style:{textAlign:'center'}},starsEl(st)),h('p',{style:{textAlign:'center'}},`ענו נכון בניסיון הראשון על ${Math.round(fr*100)}% מהשאלות.`),
+      missed.length?h('div',{},h('h3',{},'כדאי לחזור על:'),missed.slice(0,6).map(q=>h('div',{class:'rev'},h('b',{},q.q),h('br'),h('small',{},'התשובה: '+answerText(q))))):null,
+      h('div',{class:'row'},h('button',{class:'btn go',onclick:()=>startLearn(id)},'↺ עוד סיבוב'),h('button',{class:'btn alt',onclick:()=>topicScreen(id)},'חזרה לנושא')))));
+  }})));
+}
+function startTest(){
+  const per=4;let qs=[];
+  TOPICS.forEach(t=>{const pool=shuf(Q.filter(q=>q.tp===t.id&&!q.noTest));const tq=pool.filter(q=>q.teacher).slice(0,2);qs=qs.concat(tq,pool.filter(q=>!tq.includes(q)).slice(0,per-tq.length));});
+  qs=shuf(qs);
+  show(h('div',{},topBar(),h('div',{class:'panel'},h('b',{},'המבחן הגדול: '),'אפשר ללחוץ על "רמז". זה לא משנה את הציון, אבל נושא שהשתמשתם בו ברמז יסומן בסיכום כנושא לתרגול. אין משוב בזמן המבחן. בהצלחה!'),
+   runQuiz({qs,mode:'test',color:'var(--mag)',onExit:home,onDone:S=>{
+    const pts=S.first.map(x=>x||0);const score=Math.round(pts.reduce((a,b)=>a+b,0)/qs.length*100);
+    const pr=prog();pr.test={best:Math.max(score,(pr.test||{}).best||0),last:score};saveProg(pr);if(score>=70)burst(40);
+    const wrong=qs.map((q,i)=>({q,p:pts[i],hint:!!S.hint[i]})).filter(x=>x.p<.999||x.hint);
+    show(h('div',{},topBar(),h('div',{class:'panel'},h('div',{class:'big-score',style:{color:score>=80?'var(--good)':score>=60?'var(--heat)':'var(--mag)'}},score),
+      h('p',{style:{textAlign:'center',fontSize:'22px',fontWeight:'700'}},score>=90?'אלופים! 🏆':score>=75?'מצוין, עוד קצת ואתם שם!':score>=55?'יפה, בואו נחזק עוד קצת.':'התחלה טובה. תרגלו עוד ונסו שוב!'),
+      wrong.length?h('div',{},h('h3',{style:{marginTop:'14px'}},'מה כדאי לחזק:'),h('p',{},'נושאים לתרגול: '+[...new Set(wrong.map(x=>TMAP[x.q.tp].name))].join(', ')),wrong.map(({q,hint,p})=>h('div',{class:'rev'},hint?h('small',{style:{color:'var(--heat)',fontWeight:'700'}},p>=.999?'💡 השתמשתם ברמז, כדאי לתרגל':'💡 השתמשתם ברמז'):null,hint?h('br'):null,h('small',{},TMAP[q.tp].ic+' '+TMAP[q.tp].name),h('br'),h('b',{},q.q),h('br'),h('span',{},'התשובה: '+answerText(q)),q.e?h('p',{},h('small',{},q.e)):null,h('button',{class:'link',onclick:()=>startLearn(q.tp)},'לתרגול הנושא ›')))):h('p',{style:{textAlign:'center'}},'אין טעויות. מושלם!'),
+      h('div',{class:'row'},h('button',{class:'btn go',onclick:startTest},'↺ מבחן חדש'),h('button',{class:'btn alt',onclick:home},'למסך הראשי')))));
+   }})));
+}
+
+/* ---------- self-check helpers (used by tests) ---------- */
+window.__Q=Q;window.__TOPICS=TOPICS;
+if(PLAYERS.some(p=>p.n===player))home();else pickPlayer();
+</script>
+
+</body></html>
