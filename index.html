@@ -315,7 +315,7 @@ Q.slice(n0).forEach(q=>q.teacher=true);}
 
 /* ---------- state ---------- */
 let player=store.get('sci27_player');
-let PLAYERS=store.get('sci27_players')||[{n:'אלודי',a:'🐰'},{n:'מעיין',a:'🐼'}];
+let PLAYERS=(store.get('sci27_players')||[]).filter(p=>p.n!=='אלודי'&&p.n!=='מעיין');
 function prog(){return store.get('sci27_'+player)||{topics:{},test:null};}
 function saveProg(p){store.set('sci27_'+player,p);}
 function starsFor(f){return f>=.85?3:f>=.6?2:f>0.25?1:0;}
@@ -344,9 +344,9 @@ function pickPlayer(){
   }},'מתחילים לשחק! 🎉');
   show(h('div',{},
     h('div',{class:'hero'},h('div',{class:'mascot'},'🦔'),h('div',{},h('h1',{},'מעבדת המדענים'),h('p',{},'חוזרים יחד על חומרים, מגנטיות, מסיסות והולכת חום.'))),
-    h('div',{class:'panel'},h('h2',{},'מי משחק עכשיו?'),
-      h('div',{class:'who-btns'},PLAYERS.map(p=>h('button',{class:'btn',onclick:()=>{player=p.n;store.set('sci27_player',player);home();}},h('span',{},p.a),p.n)))),
-    h('div',{class:'panel',style:{marginTop:'18px'}},h('h2',{},'תלמיד חדש? בחרו שם ואימוגי'),
+    PLAYERS.length?h('div',{class:'panel'},h('h2',{},'מי משחק עכשיו?'),
+      h('div',{class:'who-btns'},PLAYERS.map(p=>h('button',{class:'btn',onclick:()=>{player=p.n;store.set('sci27_player',player);home();}},h('span',{},p.a),p.n)))):null,
+    h('div',{class:'panel',style:{marginTop:'18px'}},h('h2',{},PLAYERS.length?'תלמיד חדש? בחרו שם ואימוגי':'בחרו שם ואימוגי'),
       nameInput,emojiRow,addBtn)));
 }
 function topBar(){
