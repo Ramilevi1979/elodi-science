@@ -315,7 +315,7 @@ Q.slice(n0).forEach(q=>q.teacher=true);}
 
 /* ---------- state ---------- */
 let player=store.get('sci27_player');
-const PLAYERS=[{n:'אלודי',a:'🐰'},{n:'מעיין',a:'🐼'}];
+let PLAYERS=store.get('sci27_players')||[{n:'אלודי',a:'🐰'},{n:'מעיין',a:'🐼'}];
 function prog(){return store.get('sci27_'+player)||{topics:{},test:null};}
 function saveProg(p){store.set('sci27_'+player,p);}
 function starsFor(f){return f>=.85?3:f>=.6?2:f>0.25?1:0;}
@@ -325,10 +325,29 @@ function daysLeft(){const t=new Date(2026,11,27);const n=new Date();n.setHours(0
 
 /* ---------- screens ---------- */
 function pickPlayer(){
+  const EMOJIS=['🐰','🐼','🦊','🐸','🦁','🐙','🦋','🚀','⭐','🌈','⚽','🎨'];
+  let chosen=EMOJIS[0];
+  const nameInput=h('input',{type:'text',placeholder:'השם שלי…',maxlength:'20',style:{fontSize:'22px',padding:'12px 16px',borderRadius:'14px',border:'2px solid #d7deee',width:'100%',boxSizing:'border-box',fontFamily:'inherit'}});
+  const emojiRow=h('div',{style:{display:'flex',flexWrap:'wrap',gap:'8px',margin:'14px 0'}});
+  EMOJIS.forEach(em=>{
+    const b=h('button',{type:'button',style:{fontSize:'34px',padding:'6px 10px',borderRadius:'14px',border:'3px solid transparent',background:'#f1f5ff',cursor:'pointer'},onclick:()=>{
+      chosen=em;[...emojiRow.children].forEach(x=>x.style.borderColor='transparent');b.style.borderColor='var(--ink)';
+    }},em);
+    if(em===chosen)b.style.borderColor='var(--ink)';
+    emojiRow.append(b);
+  });
+  const addBtn=h('button',{class:'btn big',onclick:()=>{
+    const n=nameInput.value.trim();
+    if(!n){nameInput.focus();return;}
+    if(!PLAYERS.some(p=>p.n===n)){PLAYERS.push({n,a:chosen});store.set('sci27_players',PLAYERS);}
+    player=n;store.set('sci27_player',player);home();
+  }},'מתחילים לשחק! 🎉');
   show(h('div',{},
     h('div',{class:'hero'},h('div',{class:'mascot'},'🦔'),h('div',{},h('h1',{},'מעבדת המדענים'),h('p',{},'חוזרים יחד על חומרים, מגנטיות, מסיסות והולכת חום.'))),
     h('div',{class:'panel'},h('h2',{},'מי משחק עכשיו?'),
-      h('div',{class:'who-btns'},PLAYERS.map(p=>h('button',{class:'btn',onclick:()=>{player=p.n;store.set('sci27_player',player);home();}},h('span',{},p.a),p.n))))));
+      h('div',{class:'who-btns'},PLAYERS.map(p=>h('button',{class:'btn',onclick:()=>{player=p.n;store.set('sci27_player',player);home();}},h('span',{},p.a),p.n)))),
+    h('div',{class:'panel',style:{marginTop:'18px'}},h('h2',{},'תלמיד חדש? בחרו שם ואימוגי'),
+      nameInput,emojiRow,addBtn)));
 }
 function topBar(){
   const p=PLAYERS.find(x=>x.n===player)||PLAYERS[0];
